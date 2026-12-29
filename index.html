@@ -774,7 +774,9 @@ function interiors(){
  k.clearRect(L,T,w,h)
 }
 // 雪堤と鉄の街灯は静止画に焼き込む
-const lights=[[166,241,61,24,42],[254,308,119,48,84],[78,415,209,88,151]];
+// 道の消失点を縦41%に合わせ、足元の通過位置と反射を共有する。
+const lights=[[166,241,61,24,42,.36],[270,308,119,48,84,.43],[78,415,209,88,151,.50]];
+const footPath=[[0,205],[.22,lights[0][1]],[.52,lights[1][1]],[.79,lights[2][1]],[1,500]];
 function roadX(x){return W/2+(x-195)*w/346}
 function roadY(y){return T+h*y/500}
 function streets(){
@@ -806,12 +808,18 @@ function streets(){
   }
  }
  rect(L,T,w,h,grad(L,0,R,0,'#00050ae6','#05090d11','#05090d00','#05090d11','#00050ae6'));
- for(let [a,b,c,r,p] of lights){
-  let x=roadX(a),y=roadY(b),s=h*c/500/209,d=a<195?1:-1,base=V*c/209;
-  let px=x+d*p*.49*w/346;
-  glow(px,y,p*w/346,'#ffab558f','rgba(255,158,73,0)',.28);
-  glow(px,y,p*w/500,'#ffdda469','rgba(255,181,83,0)',.18);
-  poly(grad(0,y-c*h/500,0,y,'#ffa84542','#ffa74912','#ffd89805'),x-6*base,y-181*s,x+6*base,y-181*s,px+p*V,y,px-p*V,y);
+ for(let [a,b,c,r,p,power] of lights){
+  let x=roadX(a),y=roadY(b),s=h*c/500/209,base=V*c/209;
+  let px=W/2,radius=p*w/346;
+  glow(px,y,radius,'rgba(255,171,85,'+power+')','rgba(255,158,73,0)',.28);
+  // 光柱の縁をぼかし、路面の模様を残す。
+  let beam=grad(0,y-181*s,0,y,'#ffc27132','#ffb45410','#ffd89800');
+  k.save();k.globalAlpha=.125;
+  for(let n=0;n<8;n++){
+   let spread=radius*(.44+.08*n);
+   poly(beam,x-6*base,y-181*s,x+6*base,y-181*s,px+spread,y,px-spread,y)
+  }
+  k.restore();
   k.save();k.translate(x,y);k.scale(base,s);
   oval(0,0,22,4,'#100f0fb0');
   rect(-5,-176,10,176,grad(-5,0,5,0,'#030609','#403731','#0d1217','#030406'));
@@ -845,7 +853,9 @@ function makeScene(){
    k.drawImage(art.road,(W-a)/2,T+(h-b)*.41,a,b)
   }
   else forest(false);
-  rect(L,T,w,h,grad(0,T,0,B,'#020408c7','#070a0f52','#090c1030','#02050991'));
+  rect(L,T,w,h,art.road
+   ?grad(0,T,0,B,'#02081270','#06142218','#07142210','#02050970')
+   :grad(0,T,0,B,'#020408c7','#070a0f52','#090c1030','#02050991'));
   streets();
   interiors()
  }
@@ -874,18 +884,42 @@ function resize(){
  for(let j=0;j<g.data.length;j+=4){let a=random()<.5?255:0;g.data[j]=g.data[j+1]=g.data[j+2]=a;g.data[j+3]=random()*19}
  k.putImageData(g,0,0);makeScene();sizeTitle()
 }
-function trim(img){
+// 顔の中心と幅は透過余白を除いた身長に対する比率。
+const faces={frozen:[.08,.10],postman:[.135,.10],hollow:[.11,.11],snowchild:[.13,.16]};
+function trim(img,id){
  let o=document.createElement('canvas');o.width=img.width;o.height=img.height;
  let c=o.getContext('2d');c.drawImage(img,0,0);
  let data=c.getImageData(0,0,o.width,o.height).data,x0=o.width,x1=0,y0=o.height,y1=0;
  for(let y=0;y<o.height;y++)for(let x=0;x<o.width;x++)if(data[(y*o.width+x)*4+3]>75){x0=min(x0,x);x1=max(x1,x);y0=min(y0,y);y1=max(y1,y)}
  if(y1<=y0||x1<=x0)return null;
- let s=document.createElement('canvas');s.width=x1-x0+1;s.height=y1-y0+1;s.getContext('2d').drawImage(o,-x0,-y0);return s
+ let s=document.createElement('canvas');s.width=x1-x0+1;s.height=y1-y0+1;s.getContext('2d').drawImage(o,-x0,-y0);
+ // かばんや腕で全身の中心が偏る場合は、頭部の輪郭から横位置を補う。
+ if(faces[id]){
+  let centers=[],top=y0+Math.round(s.height*faces[id][0]);
+  let range=Math.round(s.height*.025);
+  for(let y=max(y0,top-range);y<=min(y1,top+range);y++){
+   let left=x1,right=x0;
+   for(let x=x0;x<=x1;x++)if(data[(y*o.width+x)*4+3]>128){left=min(left,x);right=max(right,x)}
+   if(right-left>s.height*.035&&right-left<s.height*.26)centers.push((left+right-x0-x1)*.5/s.height)
+  }
+  centers.sort((a,b)=>a-b);
+  s.faceOffset=centers[floor(centers.length/2)]||0
+ }
+ return s
 }
 function loadArt(){
  for(let id of ['road','traveler','woman','hunter','frozen','postman','hollow','snowchild']){
   let u=GCN.assets.images&&GCN.assets.images[id];if(!u)continue;
-  let img=new Image();img.onload=()=>{try{art[id]=id==='road'?img:trim(img);if(id==='road'&&mode!=='title')makeScene()}catch(e){}};img.src=u
+  let img=new Image();
+  img.onload=()=>{
+   if(id==='road'){
+    art.road=img;
+    if(mode!=='title')makeScene()
+   }else{
+    try{art[id]=trim(img,id)}catch(e){art[id]=img}
+   }
+  };
+  img.src=u
  }
 }
 let mode='title',night=[],index=0,age=0,ticks=0,saved=0,phase='',timer=0,flash=0,shake=0,best=0,record=0,flakes=[],prevNow=0,acc=0;
@@ -907,15 +941,11 @@ function lightSchedule(tail){
   return {start,peak,strength:[.35,.68,.92][i]}
  })
 }
-function illumination(schedule){
- for(let {start,peak,strength} of schedule){
-  if(age<start||age>=start+span)continue;
+function illumination({start,peak,strength}){
   // 追手の最後の灯りは、人が敷居を越えた瞬間に最大にする。
   if(peak===duration&&age<peak)return strength*smooth((age-start+1)/(peak-start+1));
   let f=age<peak?(peak-age)/(peak-start+1):(age-peak)/(start+span-peak);
   return strength*(1-smooth((f-.45)/.55))
- }
- return 0
 }
 function cast(){
  let deck=['human','other',...shuffle(['human','other','mask','empty']),
@@ -1101,6 +1131,14 @@ function sleeve(d,broken,gait){
   }
  }
  oval(x,y+9,11,17,'#070e19',-.17);oval(x-8,y+5,5,10,'#0c1823',-.38);
+ if(broken){
+  // 予備の手袋にも指の間の陰と縫い目を入れる。
+  for(let j=-1;j<=1;j++){
+   let u=x+j*5;
+   line('#28394a',2,u-2,y+6,u,y+14,u+1,y+21-abs(j)*2);
+   line('#020711',1.5,u,y+10,u+2,y+16,u+3,y+23-abs(j)*2)
+  }
+ }
  line('#536374',2,x-11,y-3,x+11,y-5);k.restore()
 }
 function coat(gait,broken){
@@ -1172,23 +1210,7 @@ function figure(id,gait){
  let img=art[id];
  if(img){
   let width=330*img.width/img.height;
-  if(id==='frozen'||!gait)k.drawImage(img,-width/2,0,width,330);
-  else{
-   // 腰を固定し、接地していない側だけ靴底までを縮める。境界は少し重ねる。
-   let waist=198,sy=img.height*waist/330,half=width/2;
-   k.drawImage(img,0,0,img.width,sy+img.height/330,-half,0,width,waist+1);
-   for(let d of [-1,1]){
-    let x=d<0?0:half-.5,lift=6*max(0,d*gait);
-    k.drawImage(img,x*img.height/330,sy,(half+.5)*img.height/330,img.height-sy,
-                x-half,waist,half+.5,330-waist-lift)
-   }
-  }
-  if(id==='frozen'){
-   for(let d of [-1,1])for(let i=0;i<13;i++){
-    let x=d*(9+i*.55),y=31+sin(i*3.73)*6;
-    oval(x,y,.52,.85,'#e5f7ffad')
-   }
-  }
+  k.drawImage(img,-width/2,0,width,330);
   return
  }
  coat(gait,id==='postman');
@@ -1243,23 +1265,60 @@ function interpolate(p,points){
  }
  return points[points.length-1][1]
 }
+function groundShadow(x,y,s,lamp,light){
+ if(light>0){
+  let side=x<roadX(lights[lamp][0])?-1:1;
+  k.save();k.translate(x,y);k.scale(side*s,s);
+  // 雪面に沿って楕円を傾け、重なる足元から先端へ薄くする。
+  k.transform(1,0,2.5,1,0,0);
+  for(let d of [-1,1]){
+   k.save();k.translate(d*16,0);k.scale(36,44*light);
+   let shade=k.createRadialGradient(0,0,0,0,0,1);
+   shade.addColorStop(0,'rgba(6,8,11,'+(.30*light)+')');
+   shade.addColorStop(1,'rgba(6,8,11,0)');
+   k.beginPath();k.ellipse(0,0,1,1,0,0,Math.PI);k.fillStyle=shade;k.fill();
+   k.restore()
+  }
+  k.restore()
+ }
+ oval(x,y,53*s,7*s,'#05080b9e')
+}
+function handLight(light){
+ let img=art.postman,half=img?165*img.width/img.height:74;
+ k.save();k.globalAlpha=.16*light;
+ for(let d of [-1,1]){
+  k.save();k.scale(d,1);
+  // 袖口から指へ光を集め、袖の内側には境界を残さない。
+  k.translate(half*.84,311);k.scale(half*.24,46);
+  let frost=k.createRadialGradient(0,0,0,0,0,1);
+  frost.addColorStop(0,'#e5f6ff');
+  frost.addColorStop(.36,'#e5f6ffb0');
+  frost.addColorStop(1,'#e5f6ff00');
+  rect(-1,-1,2,2,frost);
+  k.restore()
+ }
+ k.restore()
+}
 function visitor(tail){
  let p=tail?(age<duration?.79*age/duration:.79+.21*(age-duration)/gap):age/duration;
  if(p>1||(!tail&&passed))return;
  let id=identity(tail),human=id===group.human;
- let gait=id==='frozen'?0:sin(((age-12)%56)*Math.PI/28);
+ let stride=(age-12)*Math.PI/28;
+ let gait=id==='frozen'?0:sin(stride);
  let exit=human?smooth((age-duration+19)/19)**2:0;
  let height=interpolate(p,[[0,28],[.22,51],[.52,126],[.79,275],[.91,364],[1,650]])*h/500*(id==='snowchild'?.75:1);
- let s=height/330,y=roadY(interpolate(p,[[0,205],[.22,241],[.52,308],[.79,415],[1,500]]));
- let x=W/2+gait*2*s-exit*1.02*w;
+ let s=height/330,y=roadY(interpolate(p,footPath));
+ // 足音の瞬間に最も低くなり、影は雪面にとどまる。
+ let lift=.009*height*gait*gait;
+ let x=W/2+.012*height*gait-exit*1.02*w;
  if(group.type==='chase')x+=w*(tail?.205*smooth(p/.73)*(1-smooth((p-.79)/.21)):-.055*p);
- let light=illumination(tail?tailLights:leadLights);
- oval(x,y,53*s,7*s,'#05080b9e');
- k.save();k.translate(x,y);k.scale(s,s);
- poly('#06080b5e',-31,0,31,0,110*light+22,44*light,110*light-20,44*light);
- k.restore();
+ let schedule=tail?tailLights:leadLights;
+ let lamp=schedule.findIndex(a=>age>=a.start&&age<a.start+span);
+ let light=lamp<0?0:illumination(schedule[lamp]);
+ groundShadow(x,y,s,lamp,light);
  use(actors);k.clearRect(0,0,w,h);k.save();
- k.translate(x-L,y-T);k.scale(s,s);k.rotate(gait*.014);k.translate(0,-330);
+ k.translate(x-L,y-T-lift);k.scale(s,s);
+ k.translate(0,-165);k.rotate(gait*.014);k.translate(0,-165);
  figure(id,gait);
  k.globalCompositeOperation='source-atop';
  rect(-220,-5,440,340,'rgba(1,4,8,'+(.92-light)+')');
@@ -1267,21 +1326,30 @@ function visitor(tail){
   k.globalAlpha=light*.46;
   rect(-175,-4,350,338,grad(0,0,0,330,'#ffbc6859','#ffb2531f','#080e1b77'));
   k.globalAlpha=light*.77;
-  rect(-90,0,180,330,grad(-90,0,90,0,'#ffb14f88','#ffb35c00','#b6cadd30'))
+  rect(-90,0,180,330,grad(-90,0,90,0,'#ffb14f88','#ffb35c00','#b6cadd30'));
+  if(id==='postman'&&lamp===2)handLight(light)
  }
- k.globalAlpha=.45*(1-smooth(p/.62));rect(-165,0,330,330,'#78868e');
+ k.globalAlpha=.45*(1-smooth(p/.62))*clamp(light/.35);rect(-165,0,330,330,'#78868e');
  k.restore();k=ctx;k.save();k.globalAlpha*=smooth(p/.07)*(1-smooth((exit-.7)/.3));k.drawImage(actors,L,T,w,h);k.restore();
  if(human){
   let f=(age%27)/27;
-  k.save();k.translate(x,y);k.scale(s,s);k.globalAlpha=sin(Math.PI*f)*(.24+light*.66);
+  k.save();k.translate(x,y-lift);k.scale(s,s);k.globalAlpha=sin(Math.PI*f)*(.24+light*.66);
   for(let j=0;j<5;j++)glow(-5-f*48+j*2,-275-f*25+sin(6*f+j)*5,6+f*17,'#e3f7ff86','rgba(180,219,244,0)',.66);
   k.restore()
  }
 }
 function attack(){
- let f=smooth(timer/21),s=(1-f)*h/500*1.98+f*max(W/50,H/66);
- k.save();k.translate(W/2+shake*sin(timer*3),H*.44);k.scale(s,s);k.translate(0,art[group.other]?-31:-42);
- figure(group.other,0);k.restore();
+ let id=group.other,img=art[id],f=smooth(timer/21);
+ // 予備の配達人は目が40、口が56。両者の中点を狙う。
+ let [cy,fw]=img?faces[id]:[(id==='postman'?48:42)/330,(id==='snowchild'?56:id==='hollow'?58:38)/330];
+ let cx=img?.faceOffset||0;
+ if(img&&img.faceOffset===undefined)cy=.025+.95*cy;
+ let start=h*1.30*(id==='snowchild'?.75:1);
+ let target=max(1.12*W/fw,H*.46/cy);
+ let height=start+(target-start)*f;
+ k.save();k.translate(W/2+shake*sin(timer*3),H*.44);
+ k.scale(height/330,height/330);k.translate(-330*cx,-330*cy);
+ figure(id,0);k.restore();
  rect(0,0,W,H,grad(0,0,0,H,'#020308bb','#04050725','#020409b3'));
  rect(0,0,W,H,'rgba(0,0,0,'+smooth((timer-21)/10)+')')
 }
