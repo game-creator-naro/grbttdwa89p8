@@ -1,4 +1,4 @@
-# 無題のゲーム
+# 吹雪の山小屋
 
 ▶ 遊ぶ: https://gcn-play.com/play/grbttdwa89p8
 （このゲームが公開されていない間、上の URL は開けません）

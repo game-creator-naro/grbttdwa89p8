@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "gameId": "grbttdwa89p8",
-  "title": "無題のゲーム",
+  "title": "吹雪の山小屋",
   "versionId": "042586bf-8d1d-43ef-920d-34692673246b",
-  "snapshotAt": "2026-12-29T04:26:16.846Z",
+  "snapshotAt": "2026-12-29T04:31:40.633Z",
   "playUrl": "https://gcn-play.com/play/grbttdwa89p8",
   "files": [
     {
       "path": "README.md",
       "mime": "text/markdown; charset=utf-8",
       "bytes": 1868,
-      "sha256": "eaf92e20a939180e053402dfb35e71924e937abbc77628841e689bca1a1edc0c"
+      "sha256": "05343cfb330a623d1b037613e065c1fc18745abf549d33b1b668a2c805a8e678"
     },
     {
       "path": "index.html",
