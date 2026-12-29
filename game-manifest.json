@@ -2,8 +2,8 @@
   "schema": 1,
   "gameId": "grbttdwa89p8",
   "title": "吹雪の山小屋",
-  "versionId": "042586bf-8d1d-43ef-920d-34692673246b",
-  "snapshotAt": "2026-12-29T04:31:40.633Z",
+  "versionId": "9c5be9ae-9a97-4d58-ac43-482b27928ec7",
+  "snapshotAt": "2026-12-29T06:11:54.510Z",
   "playUrl": "https://gcn-play.com/play/grbttdwa89p8",
   "files": [
     {
@@ -15,8 +15,14 @@
     {
       "path": "index.html",
       "mime": "text/html; charset=utf-8",
-      "bytes": 1346349,
-      "sha256": "5cbffb5033e18373a2928b5dcc3b5435a8e125ef56245eef36b568f01d079e05"
+      "bytes": 1818663,
+      "sha256": "02e5cdd72256b369a95c28cf540b44b0124b917e0a01fbea666edbe2c3512b6d"
+    },
+    {
+      "path": "assets/sfx/approach.wav",
+      "mime": "audio/wav",
+      "bytes": 352878,
+      "sha256": "81e84b232c17bf8fdebe35167713c93cbec51410ff3c9ed0aac383abf01932b5"
     },
     {
       "path": "assets/sfx/plea.mp3",
