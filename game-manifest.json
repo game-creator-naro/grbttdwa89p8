@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "gameId": "grbttdwa89p8",
+  "title": "無題のゲーム",
+  "versionId": "042586bf-8d1d-43ef-920d-34692673246b",
+  "snapshotAt": "2026-12-29T04:26:16.846Z",
+  "playUrl": "https://gcn-play.com/play/grbttdwa89p8",
+  "files": [
+    {
+      "path": "README.md",
+      "mime": "text/markdown; charset=utf-8",
+      "bytes": 1868,
+      "sha256": "eaf92e20a939180e053402dfb35e71924e937abbc77628841e689bca1a1edc0c"
+    },
+    {
+      "path": "index.html",
+      "mime": "text/html; charset=utf-8",
+      "bytes": 1346349,
+      "sha256": "5cbffb5033e18373a2928b5dcc3b5435a8e125ef56245eef36b568f01d079e05"
+    },
+    {
+      "path": "assets/sfx/plea.mp3",
+      "mime": "audio/mpeg",
+      "bytes": 45165,
+      "sha256": "f4f3a135ba9d31ad76527617f9afc6fa908027d988a8abb0cd3ab155a3f4e9f3"
+    },
+    {
+      "path": "assets/sfx/pulse.wav",
+      "mime": "audio/wav",
+      "bytes": 176478,
+      "sha256": "49c74dbc68c4205ec2550dee170ecc1c69621578c3ba1451efbb8c87f57e532e"
+    },
+    {
+      "path": "assets/sfx/shut.wav",
+      "mime": "audio/wav",
+      "bytes": 176478,
+      "sha256": "2452a0ce2fe2af2ab515113f39407f505158dabb03c5e143abcc458fc7f7f220"
+    },
+    {
+      "path": "assets/sfx/step.wav",
+      "mime": "audio/wav",
+      "bytes": 176478,
+      "sha256": "44b3d6d2dd8bda43477cc62e34ad85eccd7329a5ddf6fa4e0a18a828dbdd863d"
+    },
+    {
+      "path": "assets/sfx/thanks.mp3",
+      "mime": "audio/mpeg",
+      "bytes": 29325,
+      "sha256": "a130748c059136bce7172224eaa3559572117526535f801402dd5236b0e626d7"
+    },
+    {
+      "path": "assets/sfx/wind.wav",
+      "mime": "audio/wav",
+      "bytes": 352878,
+      "sha256": "da95c4a11d86c378a084edf2d1b6534cb04550f65654f627230e4def38c60720"
+    }
+  ],
+  "skipped": []
+}
