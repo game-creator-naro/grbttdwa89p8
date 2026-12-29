@@ -2,8 +2,8 @@
   "schema": 1,
   "gameId": "grbttdwa89p8",
   "title": "吹雪の山小屋",
-  "versionId": "042586bf-8d1d-43ef-920d-34692673246b",
-  "snapshotAt": "2026-12-29T04:31:40.633Z",
+  "versionId": "3b382ce9-1a33-4d2e-9c21-4d07e6a62344",
+  "snapshotAt": "2026-12-29T06:49:20.567Z",
   "playUrl": "https://gcn-play.com/play/grbttdwa89p8",
   "files": [
     {
@@ -15,8 +15,62 @@
     {
       "path": "index.html",
       "mime": "text/html; charset=utf-8",
-      "bytes": 1346349,
-      "sha256": "5cbffb5033e18373a2928b5dcc3b5435a8e125ef56245eef36b568f01d079e05"
+      "bytes": 3304451,
+      "sha256": "99ea3648fe25bf3f14d20b88232424fce65deb08fcdea1f114bf2803789124b0"
+    },
+    {
+      "path": "assets/images/frozen.png",
+      "mime": "image/png",
+      "bytes": 167850,
+      "sha256": "d8e2e2863249af73a9bff272dfb0eda9919f4b4ed4394891dd16281e5d2b5331"
+    },
+    {
+      "path": "assets/images/hollow.png",
+      "mime": "image/png",
+      "bytes": 141165,
+      "sha256": "26cf6d42540f6f8d7dcc7bbd8d0745119bcedeb19f0a198a133b43dc58ac2a60"
+    },
+    {
+      "path": "assets/images/hunter.png",
+      "mime": "image/png",
+      "bytes": 167380,
+      "sha256": "6f12d6943f25905331c5a9c6aadcacac336b49fcba2ba949fc71589617a57091"
+    },
+    {
+      "path": "assets/images/postman.png",
+      "mime": "image/png",
+      "bytes": 149106,
+      "sha256": "d4bf73f708142f0e020ec5b128ff6c5e01b8b79eba9373073b5a096f64fac44c"
+    },
+    {
+      "path": "assets/images/road.webp",
+      "mime": "image/webp",
+      "bytes": 79638,
+      "sha256": "b65ef055e7da6b968184940242c423d2c5749ee4c38e3d0a462aa3df073cd533"
+    },
+    {
+      "path": "assets/images/snowchild.png",
+      "mime": "image/png",
+      "bytes": 139846,
+      "sha256": "60bfc27bb763f61470b388ca99792151dafec01ad60a39936a8d025e005c33bf"
+    },
+    {
+      "path": "assets/images/traveler.png",
+      "mime": "image/png",
+      "bytes": 138096,
+      "sha256": "80d6b1f2b2b0eef156a65702ae15c4b2442c2be3dd58a8d900d2c9f8f08fb4e3"
+    },
+    {
+      "path": "assets/images/woman.png",
+      "mime": "image/png",
+      "bytes": 126501,
+      "sha256": "2228c4bfa998ef2fef2691101888533bda82b9fa95b0a7f5147e8444500a9002"
+    },
+    {
+      "path": "assets/sfx/approach.wav",
+      "mime": "audio/wav",
+      "bytes": 352878,
+      "sha256": "81e84b232c17bf8fdebe35167713c93cbec51410ff3c9ed0aac383abf01932b5"
     },
     {
       "path": "assets/sfx/plea.mp3",
