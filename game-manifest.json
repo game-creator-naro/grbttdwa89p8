@@ -2,8 +2,8 @@
   "schema": 1,
   "gameId": "grbttdwa89p8",
   "title": "吹雪の山小屋",
-  "versionId": "70f65054-b517-4488-bd31-58113f8d826d",
-  "snapshotAt": "2026-12-30T04:21:01.632Z",
+  "versionId": "cd3000ab-da92-4561-8337-cc00d5ef66a9",
+  "snapshotAt": "2026-12-30T08:38:56.395Z",
   "playUrl": "https://gcn-play.com/play/grbttdwa89p8",
   "files": [
     {
@@ -15,8 +15,8 @@
     {
       "path": "index.html",
       "mime": "text/html; charset=utf-8",
-      "bytes": 3528128,
-      "sha256": "9830719112020374a83baaf5dcdd3a5879fb4f3eae9f63191543673312a96f47"
+      "bytes": 3527639,
+      "sha256": "f52136d8af630d2538e2a91025b87a27f0e3db59ef0086837ef08428b39eee59"
     },
     {
       "path": "assets/images/frozen.png",
