@@ -1013,12 +1013,70 @@ function soleRow(data,stride,rows,top,bottom,id){
  }
  return last>=top+height*.88?last:bottom
 }
+// 切り抜きはそのままに、左右のすねから続く靴底を身長330の座標で記録する。
+function measureFeet(data,stride,x0,y0,width,height,id){
+ const unit=330/height,mid=x0+width/2;
+ const radius=(id==='postman'?34:54)/unit;
+ const left=max(x0,floor(mid-radius)),right=min(x0+width,Math.ceil(mid+radius));
+ const support=max(2,Math.round(5/unit));
+ function bands(y){
+  let runs=[],a=-1;
+  for(let x=left;x<=right;x++){
+   if(x<right&&data[(y*stride+x)*4+3]>=220){
+    if(a<0)a=x
+   }else if(a>=0){
+    if(x-a>=support)runs.push({a,b:x,c:(a+x)/2});
+    a=-1
+   }
+  }
+  return runs
+ }
+ // すねが離れて見える行があれば、両脚の間を境界にする。
+ let split=Math.round(mid);
+ for(let row=floor(height*.82);row<height*.93;row++){
+  let runs=bands(y0+row).filter(r=>r.b-r.a>=support*2);
+  if(runs.length===2&&runs[0].c<mid&&runs[1].c>mid){
+   split=Math.round((runs[0].b+runs[1].a)/2);break
+  }
+ }
+ let legs=[{a:left,b:split},{a:split,b:right}];
+ let feet=[];
+ for(let row=floor(height*.82);row<height;row++){
+  let runs=bands(y0+row);
+  for(let i=0;i<2;i++){
+   let prev=legs[i];
+   if(!prev)continue;
+   let next=null,best=0;
+   for(let r of runs){
+    let a=i?max(split,r.a):r.a,b=i?r.b:min(split,r.b);
+    if(b-a<support||a>prev.b||b<prev.a)continue;
+    // 靴底から急に左右へ広がる帯は、画像に残った雪面の影として除く。
+    if(feet[i]&&row>=height*.93&&r.b-r.a>max(42/unit,1.8*(prev.b-prev.a))&&
+       (r.a===left||r.a<prev.a-3/unit)&&(r.b===right||r.b>prev.b+3/unit))continue;
+    let overlap=min(b,prev.b)-max(a,prev.a);
+    let score=overlap+.3*(b-a)-.15*abs((a+b)/2-split);
+    if(!next||score>best){next={a,b};best=score}
+   }
+   legs[i]=next;
+   if(next&&row>=height*.88){
+    feet[i]={u:((next.a+next.b)/2-mid)*unit,v:(row+1-height)*unit}
+   }
+  }
+ }
+ return feet.filter(Boolean)
+}
+// 検査画面の靴底を身長330に換算。旅の男は元画像、配達人は下の切り抜きに対する値。
+const fallbackFeet={
+ traveler:[{u:-16,v:-12},{u:0,v:-12}],
+ postman:[{u:-11,v:-.7},{u:1,v:-.7}]
+};
 // 画素を読み出せない環境では、検査画面の帽子と靴底から元画像の上下余白を換算。
 function postmanCrop(img){
  let s=document.createElement('canvas'),top=Math.round(img.height*.025);
  s.width=img.width;s.height=img.height-top-Math.round(img.height*.037);
  s.getContext('2d').drawImage(img,0,-top);
  s.focusPoint={cx:0,cy:.08,fw:.074};
+ s.fallbackFeet=fallbackFeet.postman;
  return s
 }
 function trim(img,id){
@@ -1047,6 +1105,7 @@ function trim(img,id){
  if(x1<=x0)return null;
  let s=document.createElement('canvas');s.width=x1-x0+1;s.height=y1-y0+1;
  s.getContext('2d').drawImage(o,-x0,-y0);
+ s.feet=measureFeet(data,o.width,x0,y0,s.width,s.height,id);
  if(faces[id]){
   try{s.focusPoint=measureFace(id,rows,y0,s.height,(x0+x1)/2,data,o.width)}
   catch(e){if(id==='postman')s.focusPoint={cx:0,cy:.08,fw:.074}}
@@ -1064,7 +1123,10 @@ function loadArt(){
     art.road=img;
     if(mode!=='title')makeScene()
    }else{
-    try{art[id]=trim(img,id)}catch(e){art[id]=id==='postman'?null:img}
+    try{art[id]=trim(img,id)}catch(e){
+     img.fallbackFeet=fallbackFeet[id];
+     art[id]=id==='postman'?null:img
+    }
     if(id==='postman'&&!art[id])art[id]=postmanCrop(img)
    }
   };
@@ -1426,23 +1488,33 @@ function interpolate(p,points){
  }
  return points[points.length-1][1]
 }
-function groundShadow(x,y,s,lamp,light){
+function groundShadow(x,y,s,lamp,light,id,gait,tilt,stretch){
+ let img=art[id],feet=img&&img.feet;
+ if(!img)feet=[-1,1].map(d=>({u:d*21.5,v:-6*max(0,d*gait)}));
+ else if(!feet||!feet.length)feet=img.fallbackFeet;
+ if(!feet||!feet.length)feet=[{u:-16,v:0},{u:16,v:0}];
+ // v は画像下端からの差。絵と同じ傾き、伸縮、レイヤーの丸めを反映する。
+ let points=feet.map(({u,v})=>({x:u-tilt*v,y:stretch*v}));
+ k.save();k.translate(L,T);k.scale(w*D/actors.width,h*D/actors.height);
+ // 遠景で縦半径が1表示pxに満たない分だけ、楕円と街灯影を一緒に上げる。
+ let lift=max(0,actors.height/(h*D)-7*s);
+ k.translate(x-L,y-T-lift);k.scale(s,s);
  if(light>0){
   let side=x<roadX(lights[lamp][0])?-1:1;
-  k.save();k.translate(x,y);k.scale(side*s,s);
-  // 雪面に沿って楕円を傾け、重なる足元から先端へ薄くする。
-  k.transform(1,0,2.5,1,0,0);
-  for(let d of [-1,1]){
-   k.save();k.translate(d*16,0);k.scale(36,44*light);
+  for(let p of points){
+   k.save();k.translate(p.x,p.y);k.scale(side,1);
+   k.transform(1,0,2.5,1,0,0);k.scale(36,44*light);
    let shade=k.createRadialGradient(0,0,0,0,0,1);
    shade.addColorStop(0,'rgba(6,8,11,'+(.30*light)+')');
    shade.addColorStop(1,'rgba(6,8,11,0)');
    k.beginPath();k.ellipse(0,0,1,1,0,0,Math.PI);k.fillStyle=shade;k.fill();
    k.restore()
   }
-  k.restore()
  }
- oval(x,y,53*s,7*s,'#05080b9e')
+ // 片足を上げている間も、接地している側の靴底に楕円を重ねる。
+ let a=points[0],b=points[1]||a;
+ oval((a.x+b.x)/2,max(a.y,b.y),53,7,'#05080b9e');
+ k.restore()
 }
 function handLight(light){
  let img=art.postman,half=img?165*img.width/img.height:74;
@@ -1480,7 +1552,7 @@ function visitor(tail){
  let schedule=tail?tailLights:leadLights;
  let lamp=schedule.findIndex(a=>age>=a.start&&age<a.start+span);
  let light=lamp<0?0:illumination(schedule[lamp]);
- groundShadow(x,y,s,lamp,light);
+ groundShadow(x,y,s,lamp,light,id,gait,tilt,stretch);
  use(actors);k.clearRect(0,0,w,h);k.save();
  k.translate(x-L,y-T);k.scale(s,s);
  k.transform(1,0,-tilt,stretch,330*tilt,-330*stretch);
