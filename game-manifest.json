@@ -2,8 +2,8 @@
   "schema": 1,
   "gameId": "grbttdwa89p8",
   "title": "吹雪の山小屋",
-  "versionId": "3b382ce9-1a33-4d2e-9c21-4d07e6a62344",
-  "snapshotAt": "2026-12-29T06:49:20.567Z",
+  "versionId": "70f65054-b517-4488-bd31-58113f8d826d",
+  "snapshotAt": "2026-12-30T04:21:01.632Z",
   "playUrl": "https://gcn-play.com/play/grbttdwa89p8",
   "files": [
     {
@@ -15,14 +15,14 @@
     {
       "path": "index.html",
       "mime": "text/html; charset=utf-8",
-      "bytes": 3304451,
-      "sha256": "99ea3648fe25bf3f14d20b88232424fce65deb08fcdea1f114bf2803789124b0"
+      "bytes": 3528128,
+      "sha256": "9830719112020374a83baaf5dcdd3a5879fb4f3eae9f63191543673312a96f47"
     },
     {
       "path": "assets/images/frozen.png",
       "mime": "image/png",
-      "bytes": 167850,
-      "sha256": "d8e2e2863249af73a9bff272dfb0eda9919f4b4ed4394891dd16281e5d2b5331"
+      "bytes": 177788,
+      "sha256": "54fe3b26aad19b67566bfa36913b3110319e0e36dda857c9a59cc8aabe20d413"
     },
     {
       "path": "assets/images/hollow.png",
@@ -79,6 +79,12 @@
       "sha256": "f4f3a135ba9d31ad76527617f9afc6fa908027d988a8abb0cd3ab155a3f4e9f3"
     },
     {
+      "path": "assets/sfx/plea_man.mp3",
+      "mime": "audio/mpeg",
+      "bytes": 57165,
+      "sha256": "efc6f0feb442be9f6123893de48ea5dc787314b4f0666541f66d52fd65614178"
+    },
+    {
       "path": "assets/sfx/pulse.wav",
       "mime": "audio/wav",
       "bytes": 176478,
@@ -101,6 +107,18 @@
       "mime": "audio/mpeg",
       "bytes": 29325,
       "sha256": "a130748c059136bce7172224eaa3559572117526535f801402dd5236b0e626d7"
+    },
+    {
+      "path": "assets/sfx/thanks_hunter.mp3",
+      "mime": "audio/mpeg",
+      "bytes": 41325,
+      "sha256": "48f7c2f3278d666719792e4f18c216b90204bb4f3a447b66a6d1d3a2a2eefab9"
+    },
+    {
+      "path": "assets/sfx/thanks_man.mp3",
+      "mime": "audio/mpeg",
+      "bytes": 57165,
+      "sha256": "9d15d91407434cac4926e278b06713722e5724fb730b8be13080975e02fa73b9"
     },
     {
       "path": "assets/sfx/wind.wav",
